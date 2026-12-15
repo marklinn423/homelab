@@ -56,7 +56,7 @@ nav a{color:#d9e2ff;text-decoration:none;font-size:15px;padding:6px 0}
 nav a:hover,nav a:focus-visible{color:#fff;text-decoration:underline}
 @media(max-width:900px){nav{position:static}}
 </style>
-<nav><div class="wrap"><b><a href="/" style="color:#fff;text-decoration:none">Mark Amoguis</a></b><a href="/">← Home</a><a href="/build.html">Featured build</a><a href="/homelab/" aria-current="page">Home Lab</a><a href="#contact">Contact</a></div></nav>
+<nav><div class="wrap"><b><a href="/" style="color:#fff;text-decoration:none">Mark Amoguis</a></b><a href="/">← Home</a><a href="/build.html">Featured build</a><a href="/homelab/" aria-current="page">Home Lab</a><a href="/homelab/synology.html">Synology</a><a href="#contact">Contact</a></div></nav>
 
 <style>
 nav a[aria-current]{color:#fff;text-decoration:underline;text-underline-offset:6px}
@@ -101,13 +101,14 @@ nav a[aria-current]{color:#fff;text-decoration:underline;text-underline-offset:6
 
       Status ideas: In progress, Done, Retired. Delete the "empty" box below once you add your first entry.
     -->
-    <article class="entry">
+    <article class="entry" id="synology">
       <div><p class="date">Dec 2026</p><span class="status">In progress</span></div>
       <div>
-        <h3>Revisiting my Synology NAS: from shut off to locked down</h3>
+        <h3><a href="/homelab/synology.html" style="color:inherit">Revisiting my Synology NAS: from shut off to locked down</a></h3>
         <p>A while back, my Synology&#39;s sign-in logs showed it was being hit by brute-force login attempts. I was deep in school projects with no time to investigate properly, so I took the safe option and turned it off completely. With those projects done, it&#39;s time to bring it back the right way.</p>
         <p><b>Plan:</b> review the logs to see where the attempts came from, update DSM, replace the default admin account, turn on 2-step verification and auto-block, restrict the firewall to my local network, and close any path that exposes the login page to the internet, with remote access only through a VPN.</p>
         <div class="tags"><span>Synology DSM</span><span>Security hardening</span><span>Log review</span><span>2FA</span><span>Firewall</span><span>VPN</span></div>
+        <p style="margin:14px 0 0"><a href="/homelab/synology.html" style="font-weight:600">Read the full write-up →</a></p>
       </div>
     </article>
   </div>
