@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Synology NAS: From Shut Off to Locked Down | Mark Amoguis</title>
+<meta name="description" content="Bringing a Synology NAS back online after brute-force login attempts: log review, DSM updates, 2-step verification, firewall rules and VPN-only remote access.">
+<link rel="canonical" href="https://marklinn423.github.io/homelab/synology.html">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://marklinn423.github.io/homelab/synology.html">
+<meta property="og:site_name" content="Mark Amoguis">
+<meta property="og:title" content="Synology NAS: From Shut Off to Locked Down | Mark Amoguis">
+<meta property="og:description" content="Bringing a Synology NAS back online after brute-force login attempts: log review, DSM updates, 2-step verification, firewall rules and VPN-only remote access.">
+<meta property="og:image" content="https://marklinn423.github.io/img/og-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1f4b'/%3E%3Crect x='14' y='18' width='36' height='28' rx='3' fill='%23e0115f'/%3E%3Cpath d='M14 27h36M14 37h36M23 18v9M41 18v9M32 27v10M23 37v9M41 37v9' stroke='%23ffd0df' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#070f26);--ink:light-dark(#0b1630,#e8ecf7);--mute:light-dark(#4a5578,#a9b3cf);--band:#0b1f4b;--panel:light-dark(#f3f5fb,#0e1a3a);--line:light-dark(#d5dbeb,#22305a);--acc:#e0115f;--blue:light-dark(#1d4ed8,#8fb0ff);--ok:light-dark(#15803d,#6ee7a0)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h2{font-size:clamp(26px,3.2vw,34px);margin-bottom:12px}
+h3{font-size:19px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:68ch}
+a{color:var(--blue)}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:960px;margin:0 auto}
+.lede{color:var(--mute);font-size:17px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+nav{position:sticky;top:0;z-index:5;background:var(--band);color:#fff;border-bottom:1px solid #1c3270}
+nav .wrap{max-width:1240px;display:flex;gap:6px 22px;align-items:center;flex-wrap:wrap;padding:12px max(5vw,16px)}
+nav b{font-family:"Red Hat Display",system-ui,sans-serif;font-size:18px;margin-right:auto}
+nav a{color:#d9e2ff;text-decoration:none;font-size:15px;padding:6px 0}
+nav a:hover,nav a:focus-visible{color:#fff;text-decoration:underline}
+nav a[aria-current]{color:#fff;text-decoration:underline;text-underline-offset:6px}
+@media(max-width:900px){nav{position:static}}
+
+.hero{background:var(--band);color:#fff}
+.hero .crumb{color:#cdd6f4;font-size:15px;margin-bottom:14px}
+.hero .crumb a{color:#fff}
+.hero h1{font-size:clamp(32px,4.6vw,50px);font-weight:800;max-width:22ch;margin:0 0 14px}
+.hero p{color:#cdd6f4;font-size:17px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:18px;font-size:15px;color:#cdd6f4}
+.status{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;background:#e0115f;color:#fff}
+
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px}
+.tags span{font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;background:rgba(143,176,255,.18);color:#d9e2ff}
+
+.panel{background:var(--panel)}
+.steps{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:12px;counter-reset:s}
+.steps>li{counter-increment:s;display:grid;grid-template-columns:40px 1fr auto;gap:4px 16px;align-items:start;padding:18px 20px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.steps>li::before{content:counter(s);display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc);font-weight:700;font-family:"Red Hat Display",system-ui,sans-serif}
+.steps p{margin:0;color:var(--mute)}
+.steps .st{font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;white-space:nowrap;background:color-mix(in srgb,var(--mute) 14%,transparent);color:var(--mute)}
+.steps .st.done{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.steps .st.doing{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc)}
+@media(max-width:600px){.steps>li{grid-template-columns:40px 1fr}.steps .st{grid-column:2;justify-self:start}}
+
+.shot{margin:16px 0 0}
+.shot a{display:block;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.shot img{display:block;width:100%;height:auto}
+.shot figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+.find{margin:14px 0 0;padding-left:20px;color:var(--ink)}
+.find li{margin:0 0 6px}
+.notes{display:grid;gap:14px;margin-top:20px}
+.note{padding:18px 20px;border-left:4px solid var(--acc);background:var(--panel);border-radius:0 10px 10px 0}
+.note .d{color:var(--mute);font-size:14px;margin-bottom:4px}
+.note p:last-child{margin:0}
+.todo{color:var(--mute);font-style:italic}
+
+.back{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-decoration:none}
+
+.contact{background:var(--band);color:#fff}
+.contact .wrap{max-width:1240px;display:flex;flex-wrap:wrap;gap:16px 40px;align-items:center;justify-content:space-between}
+.contact p{color:#cdd6f4;margin:6px 0 0}
+.links{display:flex;flex-wrap:wrap;gap:12px}
+.links a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid #3a5bb0;border-radius:8px;color:#fff;font-weight:600}
+.links a.go{background:var(--acc);border-color:var(--acc)}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap"><b><a href="/" style="color:#fff;text-decoration:none">Mark Amoguis</a></b><a href="/">← Home</a><a href="/build.html">Featured build</a><a href="/homelab/">Home Lab</a><a href="/homelab/synology.html" aria-current="page">Synology</a><a href="#contact">Contact</a></div></nav>
+
+<header class="band hero"><div class="wrap">
+  <p class="crumb"><a href="/homelab/">Home Lab</a> / Synology NAS</p>
+  <h1>Revisiting my Synology NAS: from shut off to locked down</h1>
+  <p>My NAS was getting hit by brute-force login attempts, so I shut it off. Now I&#39;m bringing it back properly hardened.</p>
+  <div class="meta"><span class="status">In progress</span><span>Started Dec 2026</span></div>
+  <div class="tags"><span>Synology DSM</span><span>Security hardening</span><span>Log review</span><span>2FA</span><span>Firewall</span><span>VPN</span></div>
+</div></header>
+
+<section class="band"><div class="wrap">
+  <h2>Background</h2>
+  <p>A while back, my Synology&#39;s sign-in logs showed it was being hit by brute-force login attempts. I was deep in school projects with no time to investigate properly, so I took the safe option and turned it off completely.</p>
+  <p>With those projects done, it&#39;s time to bring it back the right way: find out how it was exposed, close those paths, and make sure the login page is never reachable from the internet again.</p>
+</div></section>
+
+<section class="band panel"><div class="wrap">
+  <h2>The plan</h2>
+  <p class="lede">Each step gets marked off as I finish it.</p>
+  <!-- To update a step's status, change the class and text on its <span class="st">:
+       class="st"        → To do
+       class="st doing"  → In progress
+       class="st done"   → Done -->
+  <ol class="steps">
+    <li><div><h3>Review the logs</h3><p>Find out where the login attempts came from, which accounts they targeted and how the login page was reachable.</p>
+      <figure class="shot">
+        <a href="img/synology-failed-logins.png" target="_blank" rel="noopener"><img src="img/synology-failed-logins.png" width="1583" height="898" loading="lazy" alt="Synology Log Center showing 24 Warning-level Connection entries on 05/12/2026 between 05:09 and 05:31, each a failed sign-in to DSM via password from a different username"></a>
+        <figcaption>DSM Log Center, Connection logs. Click to view full size.</figcaption>
+      </figure>
+      <ul class="find">
+        <li><b>24 failed DSM sign-ins in about 22 minutes</b> (05:09 to 05:31 on 05/12/2026), all via password, all rejected for authorization failure.</li>
+        <li><b>Almost every attempt used a different username</b>: generic names (natasha, peter, claudia), role-style names (president, gpnadmin, dynaadmin) and even IP addresses in the username field. That points to automated guessing from a list rather than someone targeting my real accounts.</li>
+        <li><b>The sources rotate through a few address blocks</b>: 13 attempts from 93.152.221.x, 7 from 213.177.179.x, 3 from 185.93.89.x and 1 from 77.90.185.45. Spreading attempts across many IPs means per-IP auto-block alone can&#39;t stop it, so the real fix is to keep the login page off the internet entirely.</li>
+      </ul>
+    </div><span class="st doing">In progress</span></li>
+    <li><div><h3>Update DSM</h3><p>Bring DSM and installed packages up to date before putting the NAS back on the network for good.</p></div><span class="st">To do</span></li>
+    <li><div><h3>Replace the default admin account</h3><p>Create a new admin account with a unique name and disable the built-in <code>admin</code> account.</p></div><span class="st">To do</span></li>
+    <li><div><h3>Turn on 2-step verification and auto-block</h3><p>Require 2FA for admin sign-ins and auto-block IPs after repeated failed attempts.</p></div><span class="st">To do</span></li>
+    <li><div><h3>Restrict the firewall to my local network</h3><p>Allow DSM and file services only from my LAN subnet and deny everything else.</p></div><span class="st">To do</span></li>
+    <li><div><h3>Close every internet-facing path</h3><p>Remove port forwards and turn off UPnP and QuickConnect so the login page is no longer exposed.</p></div><span class="st">To do</span></li>
+    <li><div><h3>Set up VPN-only remote access</h3><p>Reach the NAS from outside only through a VPN, never directly.</p></div><span class="st">To do</span></li>
+  </ol>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Progress notes</h2>
+  <p class="lede">Newest first.</p>
+  <div class="notes">
+    <!-- To add a note, copy this block and paste it right below this comment:
+    <div class="note"><p class="d">Dec 2026</p><p>What you did, what you found.</p></div>
+    -->
+    <div class="note"><p class="d">Dec 2026</p><p>Started the project and wrote up the plan. Next up: going through the sign-in logs.</p></div>
+  </div>
+</div></section>
+
+<section class="band panel"><div class="wrap">
+  <h2>What I learned</h2>
+  <p class="todo">I&#39;ll fill this in as the project goes on.</p>
+  <p><a class="back" href="/homelab/">← Back to the Home Lab log</a></p>
+</div></section>
+
+<footer class="band contact" id="contact"><div class="wrap">
+  <div><h2>Get in touch</h2><p>Happy to talk networks, systems and infrastructure.</p></div>
+  <div class="links"><a class="go" href="mailto:marklinn423@gmail.com">marklinn423@gmail.com</a><a href="https://www.linkedin.com/in/marklinnamoguis/" target="_blank" rel="noopener">LinkedIn</a><a href="/Resume_MarkAmoguis.pdf" target="_blank" rel="noopener">Resume</a></div>
+</div></footer>
+</body>
+</html>
