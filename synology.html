@@ -113,11 +113,6 @@ nav a[aria-current]{color:#fff;text-decoration:underline;text-underline-offset:6
         <a href="img/synology-failed-logins.png" target="_blank" rel="noopener"><img src="img/synology-failed-logins.png" width="1583" height="898" loading="lazy" alt="Synology Log Center showing 24 Warning-level Connection entries on 05/12/2026 between 05:09 and 05:31, each a failed sign-in to DSM via password from a different username"></a>
         <figcaption>DSM Log Center, Connection logs. Click to view full size.</figcaption>
       </figure>
-      <ul class="find">
-        <li><b>24 failed DSM sign-ins in about 22 minutes</b> (05:09 to 05:31 on 05/12/2026), all via password, all rejected for authorization failure.</li>
-        <li><b>Almost every attempt used a different username</b>: generic names (natasha, peter, claudia), role-style names (president, gpnadmin, dynaadmin) and even IP addresses in the username field. That points to automated guessing from a list rather than someone targeting my real accounts.</li>
-        <li><b>The sources rotate through a few address blocks</b>: 13 attempts from 93.152.221.x, 7 from 213.177.179.x, 3 from 185.93.89.x and 1 from 77.90.185.45. Spreading attempts across many IPs means per-IP auto-block alone can&#39;t stop it, so the real fix is to keep the login page off the internet entirely.</li>
-      </ul>
     </div><span class="st doing">In progress</span></li>
     <li><div><h3>Update DSM</h3><p>Bring DSM and installed packages up to date before putting the NAS back on the network for good.</p></div><span class="st">To do</span></li>
     <li><div><h3>Replace the default admin account</h3><p>Create a new admin account with a unique name and disable the built-in <code>admin</code> account.</p></div><span class="st">To do</span></li>
