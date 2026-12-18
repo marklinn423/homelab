@@ -92,6 +92,7 @@ nav a[aria-current]{color:#fff;text-decoration:underline;text-underline-offset:6
 .entry{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr);gap:8px 36px;padding:24px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
 .entry .date{color:var(--mute);font-size:15px;white-space:nowrap;margin:0}
 .entry .status{display:inline-block;margin-top:6px;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc)}
+   .status.done{background:#16a34a}
 .entry h3{margin:0 0 8px}
 .entry p{margin:0 0 10px}
 .empty{padding:28px;border:1px dashed var(--line);border-radius:12px;color:var(--mute)}
@@ -118,7 +119,7 @@ nav a[aria-current]{color:#fff;text-decoration:underline;text-underline-offset:6
       Status ideas: In progress, Done, Retired. Delete the "empty" box below once you add your first entry.
     -->
     <article class="entry" id="synology">
-      <div><p class="date">Dec 2026</p><span class="st done">Done</span></div>
+      <div><p class="date">Dec 2026</p><span class="status done">Done</span></div>
       <div>
         <h3><a href="/homelab/synology.html" style="color:inherit">Revisiting my Synology NAS: from shut off to locked down</a></h3>
         <p>A while back, my Synology&#39;s sign-in logs showed it was being hit by brute-force login attempts. I was deep in school projects with no time to investigate properly, so I took the safe option and turned it off completely. With those projects done, it&#39;s time to bring it back the right way.</p>
